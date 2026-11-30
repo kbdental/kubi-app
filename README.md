@@ -13,7 +13,7 @@ React is bundled in.
 ```bash
 npm install
 npm run build     # compiles src/ -> KuBi.html
-npm test          # builds, then runs 315 journey + 7 bundle + 28 Apps Script checks
+npm test          # builds, then runs 400 journey + 7 bundle + 35 Apps Script + 76 gateway checks
 ```
 
 `KuBi.html` and `index.html` are generated (the same file; `index.html` is
@@ -50,6 +50,30 @@ src/
   Today.jsx  Clinic.jsx  Patients.jsx  Treatment.jsx
   MIS.jsx  Management.jsx  AttendanceModule.jsx  EmployeeMaster.jsx
   App.jsx              Shell, all shared state, navigation
+```
+
+## V2 — the clinic's treatment protocols
+
+The Treatment checklists come from the clinic's own protocol sheet,
+`protocols/KuBi_Dental_Treatment_Protocols.xlsx` (its "KuBi Protocols"
+sheet only): 42 treatments, 102 sittings.
+
+- **Before** = Room readiness, then Treatment readiness. Patient Readiness
+  is left out.
+- **After** = the sheet's completion and handover list for that sitting,
+  with its "if the sitting is not completed" rule shown underneath.
+- **Sitting**: each visit is one sitting. It starts at the case's visit
+  number (otherwise sitting 1) and staff can change it on the Treatment
+  screen; changing it clears that visit's ticks.
+- Re-RCT, Post & Core, Smile Design, Full Mouth Rehabilitation, Aligner,
+  Retainer, Paediatric Treatment, TMD Assessment and Night Guard/Splint are
+  not in the sheet, so they keep their earlier lists.
+
+To change a protocol, edit the spreadsheet, then:
+
+```bash
+python3 tools/import-protocols.py   # sheet -> src/protocolSheet.js
+npm test                            # rebuilds KuBi.html and index.html
 ```
 
 ## Five areas

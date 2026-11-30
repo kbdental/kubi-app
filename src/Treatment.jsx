@@ -10,7 +10,7 @@ function autoPhase(readyStats) {
   return readyStats.ready ? 'after' : 'before';
 }
 
-window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onToggle, checkedAfter, onToggleAfter, initialApptId, initialSubtab, procedureState, onStartProcedure, onCompleteProcedure, closedCases, onCloseCase }) {
+window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onToggle, checkedAfter, onToggleAfter, initialApptId, initialSubtab, procedureState, onStartProcedure, onCompleteProcedure, closedCases, onCloseCase, onSetSitting }) {
   const t = window.KuBi.t;
   const [expanded, setExpanded] = React.useState(initialApptId || null);
   const [subtab, setSubtab] = React.useState(initialSubtab || 'before');
@@ -20,7 +20,7 @@ window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onTogg
       setExpanded(initialApptId);
       const appt = appointments.find(function (a) { return a.id === initialApptId; });
       if (appt) {
-        const stats = window.KuBi.treatmentReadyStats(appt.procedureType, checked[appt.id] || {});
+        const stats = window.KuBi.treatmentReadyStats(appt.procedureType, checked[appt.id] || {}, window.KuBi.sittingOf(appt));
         setSubtab(initialSubtab || autoPhase(stats));
       }
     }
@@ -44,19 +44,21 @@ window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onTogg
 
       {sorted.map(function (a) {
         const apptChecked = checked[a.id] || {};
-        const beforeStats = window.KuBi.treatmentReadyStats(a.procedureType, apptChecked);
-        const beforeSteps = window.KuBi.TREATMENT_CHECKLISTS[a.procedureType] || [];
+        const beforeStats = window.KuBi.treatmentReadyStats(a.procedureType, apptChecked, window.KuBi.sittingOf(a));
+        // V2: the clinic's protocol sheet, for the sitting this visit is.
+        const plan = window.KuBi.checklistFor(a.procedureType, window.KuBi.sittingOf(a));
+        const beforeSteps = plan.before;
 
         const apptCheckedAfter = checkedAfter[a.id] || {};
-        const afterStats = window.KuBi.treatmentAfterStats(a.procedureType, apptCheckedAfter);
-        const afterSteps = window.KuBi.TREATMENT_CHECKLISTS_AFTER[a.procedureType] || [];
+        const afterStats = window.KuBi.treatmentAfterStats(a.procedureType, apptCheckedAfter, window.KuBi.sittingOf(a));
+        const afterSteps = plan.after;
 
         const isExpanded = expanded === a.id;
         const proc = (procedureState && procedureState[a.id]) || {};
         const procRunning = !!proc.startedAt && !proc.completedAt;
         const procDone = !!proc.completedAt;
         const closed = (closedCases && closedCases[a.id]) || null;
-        const gate = window.KuBi.closureGate(a.procedureType, apptCheckedAfter);
+        const gate = window.KuBi.closureGate(a.procedureType, apptCheckedAfter, window.KuBi.sittingOf(a));
         const activeStats = showingAfter ? afterStats : beforeStats;
         const activeSteps = showingAfter ? afterSteps : beforeSteps;
         const activeChecked = showingAfter ? apptCheckedAfter : apptChecked;
@@ -115,17 +117,42 @@ window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onTogg
                   </div>
                 </div>
 
+                {plan.sittings.length > 1 ? (
+                  <div className="sitting-row">
+                    <label className="field-label" htmlFor={'sitting-' + a.id}>{t('sitting.which', lang)}</label>
+                    <select id={'sitting-' + a.id} className="sitting-select" value={plan.sitting}
+                            disabled={!!closed || procRunning || procDone}
+                            onChange={function (e) { if (onSetSitting) onSetSitting(a.id, Number(e.target.value)); }}>
+                      {plan.sittings.map(function (label, i) {
+                        return <option key={i} value={i + 1}>{label}</option>;
+                      })}
+                    </select>
+                    {a.currentStageName ? (
+                      <div className="sitting-case">{t('sitting.caseStage', lang)} {a.currentStageName}</div>
+                    ) : null}
+                  </div>
+                ) : plan.fromSheet ? (
+                  <div className="sitting-row sitting-one">{plan.label}</div>
+                ) : null}
+
                 <ul className="checklist kubi-checklist">
                   {activeSteps.map(function (step, i) {
                     const c = activeChecked[i];
+                    // Room readiness, then treatment readiness, as the sheet groups them.
+                    const head = !showingAfter && plan.fromSheet
+                      ? (i === 0 ? t('sitting.room', lang) : i === plan.room.length ? t('sitting.treatment', lang) : null)
+                      : null;
                     return (
-                      <li key={i} className={c ? 'check-item check-item-done' : 'check-item'}>
+                      <React.Fragment key={i}>
+                      {head ? <li className="check-group-head">{head}</li> : null}
+                      <li className={c ? 'check-item check-item-done' : 'check-item'}>
                         <label>
                           <input type="checkbox" checked={!!c} onChange={function () { activeToggle(a.id, i); }} />
                           <span className="task-block"><span className="task-label">{step}</span></span>
                         </label>
                         <span className="checked-by">{c ? '✓' : '❌'}</span>
                       </li>
+                      </React.Fragment>
                     );
                   })}
                 </ul>
@@ -183,6 +210,13 @@ window.KuBi.Treatment = function Treatment({ lang, appointments, checked, onTogg
                     )}
                   </div>
                   </React.Fragment>
+                ) : null}
+
+                {showingAfter && plan.incomplete.length ? (
+                  <div className="sitting-incomplete">
+                    <div className="sitting-incomplete-head">{t('sitting.incomplete', lang)}</div>
+                    {plan.incomplete.join(' · ')}
+                  </div>
                 ) : null}
 
                 {showingAfter ? (

@@ -69,7 +69,7 @@ window.KuBi.Management = function Management({ lang, appointments, treatmentChec
     return p && p.completedAt;
   });
   const documented = finished.filter(function (a) {
-    return window.KuBi.treatmentAfterStats(a.procedureType, (treatmentCheckedAfter || {})[a.id] || {}).complete;
+    return window.KuBi.treatmentAfterStats(a.procedureType, (treatmentCheckedAfter || {})[a.id] || {}, window.KuBi.sittingOf(a)).complete;
   }).length;
 
   const attendanceCounts = window.KuBi.attendanceCounts();

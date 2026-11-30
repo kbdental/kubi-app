@@ -603,6 +603,17 @@ function Shell({ user, onLogout, lang, setLang, day, feed }) {
     setApptStatus(apptId, 'done');
   }
 
+  // V2: which sitting of its protocol a visit is. Changing it changes the
+  // checklist, so that visit's ticks start again — a tick against the old
+  // list would be a tick against a different check.
+  function setSitting(apptId, sitting) {
+    setAppointments(function (prev) {
+      return prev.map(function (a) { return a.id === apptId ? Object.assign({}, a, { sitting: sitting }) : a; });
+    });
+    setTreatmentChecked(function (prev) { const n = Object.assign({}, prev); delete n[apptId]; return n; });
+    setTreatmentCheckedAfter(function (prev) { const n = Object.assign({}, prev); delete n[apptId]; return n; });
+  }
+
   function toggleTreatmentStep(apptId, stepIdx) {
     note('treatment', 'beforeStepToggled', apptId, String(stepIdx));
     setTreatmentChecked(function (prev) {
@@ -706,6 +717,7 @@ function Shell({ user, onLogout, lang, setLang, day, feed }) {
           onToggle={toggleTreatmentStep}
           checkedAfter={treatmentCheckedAfter}
           onToggleAfter={toggleTreatmentStepAfter}
+          onSetSitting={setSitting}
           initialApptId={navTarget.apptId}
           initialSubtab={navTarget.subtab}
           procedureState={procedureState}

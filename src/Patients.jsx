@@ -60,9 +60,9 @@ window.KuBi.Patients = function Patients({ currentUser, lang, appointments, setS
   function visitStatus(thread) {
     const appt = thread.today;
     if (!appt) return null;
-    const before = window.KuBi.treatmentReadyStats(appt.procedureType, (treatmentChecked || {})[appt.id] || {});
+    const before = window.KuBi.treatmentReadyStats(appt.procedureType, (treatmentChecked || {})[appt.id] || {}, window.KuBi.sittingOf(appt));
     const proc = (procedureState || {})[appt.id] || {};
-    const gate = window.KuBi.closureGate(appt.procedureType, (treatmentCheckedAfter || {})[appt.id] || {});
+    const gate = window.KuBi.closureGate(appt.procedureType, (treatmentCheckedAfter || {})[appt.id] || {}, window.KuBi.sittingOf(appt));
     return {
       before: before.ready ? t('case.complete', lang) : before.done + ' / ' + (before.done + before.missing.length),
       beforeOk: before.ready,

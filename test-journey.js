@@ -2056,6 +2056,51 @@ function step(fn, delay) { return new Promise(r => setTimeout(() => { fn(); r();
   w.KuBi.SHEETS_CONFIG = cfCfg;
   delete w.fetch;
 
+  // V2 — THE CLINIC'S PROTOCOL SHEET, SITTING BY SITTING
+  {
+    const sheet = K.PROTOCOL_SHEET || {};
+    const names = Object.keys(sheet);
+    check('V2: the protocol sheet is loaded — 42 treatments, 102 sittings',
+          names.length === 42 && names.reduce((n, k) => n + sheet[k].length, 0) === 102,
+          names.length + ' treatments');
+    const allBefore = names.flatMap(k => sheet[k].flatMap(x => x.room.concat(x.treatment)));
+    check('V2: Patient Readiness is left out, as asked',
+          !allBefore.includes('Patient welcomed and seated') && !allBefore.includes('Correct patient identified'));
+    check('V2: every procedure type linked to the sheet names treatments that are in it',
+          Object.keys(K.PROTOCOL_FOR_PROCEDURE).every(t => K.PROTOCOL_FOR_PROCEDURE[t].every(n => !!sheet[n])));
+
+    const c1 = K.checklistFor('Crown', 1), c2 = K.checklistFor('Crown', 2);
+    check('V2: a crown has the sheet\'s four sittings', c1.sittings.length === 4, c1.sittings.join(' | '));
+    check('V2: Before is room readiness, then treatment readiness',
+          c1.before[0] === 'Room clean and disinfected' && c1.before.length === c1.room.length + c1.treatment.length);
+    check('V2: the sitting changes the checklist', c2.label === '2. Crown / bridge try-in' && c2.after.join() !== c1.after.join());
+    check('V2: a missing or impossible sitting is the first, never a guess at a later one',
+          K.checklistFor('Crown', undefined).sitting === 1 && K.checklistFor('Crown', 0).sitting === 1 &&
+          K.checklistFor('Crown', 99).sitting === 4);
+    check('V2: veneers run preparation then fixation as two sittings',
+          K.checklistFor('Veneer', 2).label === '1. Veneer try-in and fixation' && K.checklistFor('Veneer', 1).sittings.length === 2);
+    check('V2: the sheet\'s "if not completed" rule comes with the sitting', c1.incomplete.length > 0);
+
+    const aligner = K.checklistFor('Aligner', 1);
+    check('V2: a type not in the sheet keeps its own list, and borrows nobody else\'s',
+          !aligner.fromSheet && aligner.before.join() === K.TREATMENT_CHECKLISTS_OLD['Aligner'].join());
+    check('V2: TREATMENT_CHECKLISTS agrees with the first sitting shown',
+          K.TREATMENT_CHECKLISTS['Crown'].join('|') === c1.before.join('|'));
+
+    const ticks = {}; c2.before.forEach((_, i) => { ticks[i] = true; });
+    check('V2: readiness is counted against the visit\'s own sitting',
+          K.treatmentReadyStats('Crown', ticks, 2).total === c2.before.length);
+    const afterTicks = {}; c2.after.forEach((_, i) => { afterTicks[i] = true; });
+    check('V2: a sitting closes only with its own After list ticked',
+          K.closureGate('Crown', afterTicks, 2).canClose === true &&
+          K.closureGate('Crown', {}, 2).canClose === false);
+    check('V2: a visit starts at its case\'s visit number, unless staff chose a sitting',
+          K.sittingOf({ visitCounter: 3 }) === 3 && K.sittingOf({ visitCounter: 3, sitting: 1 }) === 1 && K.sittingOf({}) === 1);
+    check('V2: a feed refresh keeps the sitting staff chose',
+          K.mergeFeedAppointments([{ id: 'x', patient: 'P', time: '10:00', status: 'booked', procedureType: 'Crown' }],
+                                  [{ id: 'x', sitting: 3, status: 'booked' }], {}, {})[0].sitting === 3);
+  }
+
   // SUMMARY
   await step(() => {}, 150);
   const failed = results.filter(r => !r.pass);

@@ -7,6 +7,7 @@ module.exports = [
   'src/clinicReadiness.js',
   'src/clinicClosing.js',
   'src/patientCheckIn.js',
+  'src/protocolSheet.js',
   'src/treatmentChecklists.js',
   'src/audit.js',
   'src/escalation.js',

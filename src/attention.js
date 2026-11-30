@@ -74,7 +74,7 @@ window.KuBi.computeAttentionItems = function (appointments, treatmentCheckedAfte
     // Patient in the chair but the before-checklist isn't satisfied —
     // someone is sitting in a chair that isn't ready for them.
     if (a.status === 'in_chair') {
-      const before = window.KuBi.treatmentReadyStats(a.procedureType, beforeChecked[a.id] || {});
+      const before = window.KuBi.treatmentReadyStats(a.procedureType, beforeChecked[a.id] || {}, window.KuBi.sittingOf(a));
       if (!before.ready) {
         items.push({ id: 'notready-' + a.id, area: 'treatment', apptId: a.id, subtab: 'before', kind: 'treatmentNotReady', patient: a.patient, missing: before.missing, owner: OWNER.treatmentNotReady,
                      raisedAt: a.statusAt || null });
@@ -85,7 +85,7 @@ window.KuBi.computeAttentionItems = function (appointments, treatmentCheckedAfte
     // documentation quietly goes missing.
     const proc = procState[a.id];
     if (proc && proc.completedAt && !closed[a.id]) {
-      const gate = window.KuBi.closureGate(a.procedureType, afterChecked[a.id] || {});
+      const gate = window.KuBi.closureGate(a.procedureType, afterChecked[a.id] || {}, window.KuBi.sittingOf(a));
       if (!gate.canClose) {
         items.push({ id: 'postop-' + a.id, area: 'treatment', apptId: a.id, subtab: 'after', kind: 'caseNotClosed', patient: a.patient, procedure: a.procedureType, owner: OWNER.caseNotClosed,
                      raisedAt: proc.completedAt || null });

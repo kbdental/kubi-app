@@ -36,12 +36,12 @@ window.KuBi.misToday = function (ctx) {
 
   const notReady = appts.filter(function (a) {
     if (['in_chair', 'in_treatment'].indexOf(a.status) === -1) return false;
-    return !window.KuBi.treatmentReadyStats(a.procedureType, before[a.id] || {}).ready;
+    return !window.KuBi.treatmentReadyStats(a.procedureType, before[a.id] || {}, window.KuBi.sittingOf(a)).ready;
   }).length;
 
   const docPending = appts.filter(function (a) {
     if (!(proc[a.id] && proc[a.id].completedAt) || closed[a.id]) return false;
-    return !window.KuBi.closureGate(a.procedureType, after[a.id] || {}).canClose;
+    return !window.KuBi.closureGate(a.procedureType, after[a.id] || {}, window.KuBi.sittingOf(a)).canClose;
   }).length;
 
   // Waiting times, from the moment a patient was marked waiting.

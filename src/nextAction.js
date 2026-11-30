@@ -110,10 +110,10 @@ window.KuBi.nextAction = function (ctx) {
   const undocumented = appts.find(function (a) {
     const p = proc[a.id];
     if (!(p && p.completedAt) || closed[a.id]) return false;
-    return !window.KuBi.closureGate(a.procedureType, after[a.id] || {}).canClose;
+    return !window.KuBi.closureGate(a.procedureType, after[a.id] || {}, window.KuBi.sittingOf(a)).canClose;
   });
   if (undocumented) {
-    const gate = window.KuBi.closureGate(undocumented.procedureType, after[undocumented.id] || {});
+    const gate = window.KuBi.closureGate(undocumented.procedureType, after[undocumented.id] || {}, window.KuBi.sittingOf(undocumented));
     const missing = gate.missing.map(function (m) { return m.steps[0]; }).filter(Boolean);
     return { kind: 'needsDocumentation', appt: undocumented, missing: missing, area: 'treatment', subtab: 'after', apptId: undocumented.id, owner: 'lead_dentist' };
   }
@@ -126,7 +126,7 @@ window.KuBi.nextAction = function (ctx) {
   const closable = appts.find(function (a) {
     const p = proc[a.id];
     if (!(p && p.completedAt) || closed[a.id]) return false;
-    return window.KuBi.closureGate(a.procedureType, after[a.id] || {}).canClose;
+    return window.KuBi.closureGate(a.procedureType, after[a.id] || {}, window.KuBi.sittingOf(a)).canClose;
   });
   if (closable) {
     return { kind: 'caseReadyToClose', appt: closable, area: 'treatment', subtab: 'after', apptId: closable.id, owner: 'lead_dentist' };
@@ -178,7 +178,7 @@ window.KuBi.nextAction = function (ctx) {
   // 7. Patient in the chair — ready to start, or still missing something.
   const seated = appts.find(function (a) { return a.status === 'in_chair'; });
   if (seated) {
-    const stats = window.KuBi.treatmentReadyStats(seated.procedureType, before[seated.id] || {});
+    const stats = window.KuBi.treatmentReadyStats(seated.procedureType, before[seated.id] || {}, window.KuBi.sittingOf(seated));
     if (stats.ready) {
       return { kind: 'readyToStart', appt: seated, area: 'treatment', subtab: 'before', apptId: seated.id, owner: 'lead_dentist' };
     }

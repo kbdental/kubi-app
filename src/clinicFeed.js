@@ -160,6 +160,9 @@ window.KuBi.mergeFeedAppointments = function (feedAppts, prev, procedureState, c
       patient: fa.patient, isNew: false, time: fa.time, chair: fa.chair, doctor: fa.doctor,
       treatment: fa.treatment, procedureType: fa.procedureType,
       status: status, statusAt: statusAt, caseId: fa.caseId || null,
+      // V2: the sitting staff chose on the Treatment screen. Only KuBi
+      // knows it, so a feed refresh must not drop it.
+      sitting: (local && local.sitting) || null,
     };
   });
 };

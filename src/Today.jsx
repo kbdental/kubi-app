@@ -287,7 +287,7 @@ window.KuBi.Today = function Today({ currentUser, lang, clinicStatus, appointmen
             let sub = '';
             let why = '';
             if (appt) {
-              const s = window.KuBi.treatmentReadyStats(appt.procedureType, treatmentChecked[appt.id] || {});
+              const s = window.KuBi.treatmentReadyStats(appt.procedureType, treatmentChecked[appt.id] || {}, window.KuBi.sittingOf(appt));
               tileClass = 'chair-tile ' + (s.ready ? 'chair-ready' : 'chair-not-ready');
               label = s.ready ? '🟢 ' + t('treatmentPrep.ready', lang) : '🔴 ' + t('treatmentPrep.notReady', lang);
               sub = appt.patient;

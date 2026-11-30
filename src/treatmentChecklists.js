@@ -1,4 +1,7 @@
 // treatmentChecklists.js — per-procedure-type readiness checks.
+// V2: the procedure types the clinic's protocol sheet covers read it, per
+// sitting (see PROTOCOL_FOR_PROCEDURE below); the lists here are kept for
+// the types it does not cover.
 // TREATMENT_CHECKLISTS = "Before Procedure" (replaces the earlier version).
 // TREATMENT_CHECKLISTS_AFTER = "After Procedure" — stored now, not yet
 // wired into the UI (Treatment Prep only shows before-procedure state
@@ -68,10 +71,104 @@ window.KuBi.TREATMENT_CHECKLISTS_AFTER = {
   'Night Guard/Splint':         ['Fit', 'Occlusion', 'Adjustments', 'Instructions', 'Follow-up'],
 };
 
+// ---- V2: the clinic's own protocol sheet --------------------------------
+// protocolSheet.js holds the owner's sheet, sitting by sitting. These are
+// the procedure types it covers, and which of the sheet's treatments each
+// one is. A procedure split across two treatments in the sheet (veneers:
+// preparation, then fixation) becomes one protocol with both as sittings.
+//
+// The nine types not listed here — Re-RCT, Post & Core, Smile Design, Full
+// Mouth Rehabilitation, Aligner, Retainer, Paediatric Treatment, TMD
+// Assessment, Night Guard/Splint — are not in the sheet, so they keep the
+// lists above rather than borrowing another treatment's checks.
+window.KuBi.PROTOCOL_FOR_PROCEDURE = {
+  'Consultation':         ['Consultation'],
+  'Scaling':              ['Scaling'],
+  'Filling':              ['Composite Restoration'],
+  'RCT':                  ['Root Canal Treatment (RCT)'],
+  'Crown':                ['Crown and Bridge'],
+  'Bridge':               ['Crown and Bridge'],
+  'Veneer':               ['Veneer Preparation', 'Veneer Fixation'],
+  'Whitening':            ['Whitening'],
+  'Extraction':           ['Extraction'],
+  'Surgical Extraction':  ['Minor Oral Surgery'],
+  'Wisdom Tooth Surgery': ['Wisdom Tooth Extraction'],
+  'Implant Surgery':      ['Implant Surgery'],
+  'Bone Grafting':        ['Bone Grafting'],
+  'Sinus Lift':           ['Sinus Lifting'],
+  'Implant Prosthesis':   ['Single Implant Prosthesis'],
+  'Denture':              ['Complete Denture'],
+  'Braces':               ['Orthodontics'],
+  'Periodontal Surgery':  ['Periodontal Surgery'],
+  'Pulpotomy/Pulpectomy': ['Pulpotomy'],
+};
+
+/** The sheet's sittings for a procedure type, in order, or null if it has none. */
+window.KuBi.protocolSittings = function (procedureType) {
+  const names = window.KuBi.PROTOCOL_FOR_PROCEDURE[procedureType];
+  const sheet = window.KuBi.PROTOCOL_SHEET || {};
+  if (!names) return null;
+  const out = [];
+  names.forEach(function (n) { (sheet[n] || []).forEach(function (s) { out.push(s); }); });
+  return out.length ? out : null;
+};
+
+/**
+ * What is checked at one sitting of a procedure. `sitting` counts from 1;
+ * anything missing or out of range is the first sitting, never a guess at
+ * a later one. Procedure types not in the sheet keep their old lists, and
+ * have one sitting.
+ */
+window.KuBi.checklistFor = function (procedureType, sitting) {
+  const sittings = window.KuBi.protocolSittings(procedureType);
+  if (!sittings) {
+    return {
+      fromSheet: false, sitting: 1, sittings: [], label: '',
+      room: [], treatment: [],
+      before: window.KuBi.TREATMENT_CHECKLISTS_OLD[procedureType] || [],
+      after: window.KuBi.TREATMENT_CHECKLISTS_AFTER_OLD[procedureType] || [],
+      incomplete: [],
+    };
+  }
+  const n = Math.min(Math.max(Number(sitting) || 1, 1), sittings.length);
+  const s = sittings[n - 1];
+  return {
+    fromSheet: true, sitting: n, label: s.label,
+    sittings: sittings.map(function (x) { return x.label; }),
+    room: s.room, treatment: s.treatment,
+    before: s.room.concat(s.treatment),
+    after: s.after,
+    incomplete: s.incomplete,
+  };
+};
+
+/**
+ * Which sitting a visit is. What staff chose on the Treatment screen, if
+ * anything; otherwise the case's visit number (a case's third visit starts
+ * at the third sitting); otherwise the first. Staff can always change it.
+ */
+window.KuBi.sittingOf = function (appt) {
+  if (!appt) return 1;
+  return Number(appt.sitting) || Number(appt.visitCounter) || 1;
+};
+
+// The old lists stay readable for the types the sheet does not cover; the
+// public lists now give the sheet's first sitting for every type it does,
+// so anything that reads them directly agrees with the checklist shown.
+window.KuBi.TREATMENT_CHECKLISTS_OLD = window.KuBi.TREATMENT_CHECKLISTS;
+window.KuBi.TREATMENT_CHECKLISTS_AFTER_OLD = window.KuBi.TREATMENT_CHECKLISTS_AFTER;
+window.KuBi.TREATMENT_CHECKLISTS = {};
+window.KuBi.TREATMENT_CHECKLISTS_AFTER = {};
+Object.keys(window.KuBi.TREATMENT_CHECKLISTS_OLD).forEach(function (type) {
+  const c = window.KuBi.checklistFor(type, 1);
+  window.KuBi.TREATMENT_CHECKLISTS[type] = c.before;
+  window.KuBi.TREATMENT_CHECKLISTS_AFTER[type] = c.after;
+});
+
 window.KuBi.TREATMENT_TYPES = Object.keys(window.KuBi.TREATMENT_CHECKLISTS);
 
-window.KuBi.treatmentReadyStats = function (procedureType, checkedMap) {
-  const steps = window.KuBi.TREATMENT_CHECKLISTS[procedureType] || [];
+window.KuBi.treatmentReadyStats = function (procedureType, checkedMap, sitting) {
+  const steps = window.KuBi.checklistFor(procedureType, sitting).before;
   const map = checkedMap || {};
   const missing = steps.filter(function (_, i) { return !map[i]; });
   return {
@@ -82,8 +179,8 @@ window.KuBi.treatmentReadyStats = function (procedureType, checkedMap) {
   };
 };
 
-window.KuBi.treatmentAfterStats = function (procedureType, checkedMap) {
-  const steps = window.KuBi.TREATMENT_CHECKLISTS_AFTER[procedureType] || [];
+window.KuBi.treatmentAfterStats = function (procedureType, checkedMap, sitting) {
+  const steps = window.KuBi.checklistFor(procedureType, sitting).after;
   const map = checkedMap || {};
   const missing = steps.filter(function (_, i) { return !map[i]; });
   return {
@@ -120,8 +217,8 @@ window.KuBi.classifyAfterStep = function (step) {
 // Which closure categories this procedure actually has items for, and
 // whether each is satisfied. Categories a procedure has no items for are
 // treated as not applicable rather than blocking.
-window.KuBi.closureGate = function (procedureType, checkedMap) {
-  const steps = window.KuBi.TREATMENT_CHECKLISTS_AFTER[procedureType] || [];
+window.KuBi.closureGate = function (procedureType, checkedMap, sitting) {
+  const steps = window.KuBi.checklistFor(procedureType, sitting).after;
   const map = checkedMap || {};
   const result = { applicable: [], satisfied: [], missing: [], canClose: false };
 

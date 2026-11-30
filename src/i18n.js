@@ -274,6 +274,7 @@ window.KuBi.STRINGS = {
   'sitting.room': { en: 'Room readiness', hi: 'कमरे की तैयारी' },
   'sitting.treatment': { en: 'Treatment readiness', hi: 'उपचार की तैयारी' },
   'sitting.incomplete': { en: 'If this sitting is not completed', hi: 'अगर यह सिटिंग पूरी न हो' },
+  'login.pinHint': { en: '4-digit PIN', hi: '4 अंकों का पिन' },
   'login.connecting': { en: 'Connecting to the clinic…', hi: 'क्लिनिक से जुड़ रहे हैं…' },
   'login.noStaff': { en: 'Cannot reach the clinic’s staff list. Check the internet and try again.', hi: 'क्लिनिक की स्टाफ सूची नहीं मिल रही। इंटरनेट देखें और फिर से कोशिश करें।' },
   'login.retry': { en: 'Try again', hi: 'फिर से कोशिश करें' },

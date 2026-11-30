@@ -111,7 +111,7 @@ function LoginScreen({ onLogin, lang, setLang, feed }) {
           {connected ? (
             <React.Fragment>
               <label className="field-label" htmlFor="who">{t('login.yourName', lang)}</label>
-              <select id="who" className="pin-input login-name" value={who}
+              <select id="who" className={'pin-input login-name' + (who ? '' : ' is-empty')} value={who}
                       onChange={function (e) { setWho(e.target.value); setError(''); }}>
                 <option value="">{t('login.pickName', lang)}</option>
                 {people.map(function (p) { return <option key={p.id} value={p.name}>{p.name}</option>; })}
@@ -124,6 +124,7 @@ function LoginScreen({ onLogin, lang, setLang, feed }) {
             className="pin-input"
             type="password"
             inputMode="numeric"
+            placeholder={t('login.pinHint', lang)}
             value={pin}
             onChange={function (e) { setPin(e.target.value); setError(''); }}
             autoFocus

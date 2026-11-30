@@ -154,7 +154,20 @@
     background: rgba(193,80,46,0.10); color: var(--coral); font-weight: 600; font-size: 13px;
     padding: 8px 20px; border-bottom: 1px solid rgba(193,80,46,0.25);
   }
-  .login-name { margin-bottom: 12px; }
+  /* The name list shares the PIN box's frame, not its typewriter look: the
+     wide letter-spacing that hides PIN digits spread a name across the box
+     and cut it off ("C h o o s e  y o u r  n a"). */
+  .login-name {
+    margin-bottom: 18px; font-family: var(--font-body); font-size: 15px; letter-spacing: normal;
+    appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 40px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%),
+                      linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%;
+    background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+  .login-name:invalid, .login-name.is-empty { color: var(--ink-soft); }
+  .pin-input::placeholder { font-family: var(--font-body); letter-spacing: normal; font-size: 14px; color: var(--ink-soft); opacity: .7; }
 
   .empty-state { color: var(--ink-soft); font-size: 14px; padding: 40px 0; text-align: center; }
 

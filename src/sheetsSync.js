@@ -170,6 +170,21 @@ window.KuBi.historySync = (function () {
         .then(function (json) { return !!json; });
     },
 
+    // ---- the protocol master: only treatments the clinic has changed ----
+    // null means unreachable (or a deployment from before the protocol
+    // master); an empty array means nothing has been changed yet.
+    protocolsAll: function () {
+      return request({ action: 'protocolsAll' }).then(function (json) {
+        return json && Array.isArray(json.rows) ? json.rows : null;
+      });
+    },
+
+    // Resolves to { status: 'ok', row } or { status: 'conflict', current },
+    // or null when the sheet could not be reached.
+    protocolPut: function (protocol) {
+      return request({ action: 'protocolPut', body: { protocol: protocol }, allowConflict: true });
+    },
+
     /** What copies exist for a date, newest first. */
     dayBackups: function (date) {
       return request({ action: 'dayBackups', extra: '&date=' + encodeURIComponent(date) })

@@ -17,7 +17,7 @@ function pick(field, lang) {
 
 window.KuBi.Management = function Management({ lang, appointments, treatmentChecked, treatmentCheckedAfter, checked, clinicStatus, procedureState, closedCases, equipmentStatus, sterPacks, closingChecked, initialSubtab, repairs, labReceived, audit, followUpProgress, day, currentUser, goTo }) {
   const t = window.KuBi.t;
-  const TABS = ['owner', 'mis', 'people'];
+  const TABS = ['owner', 'mis', 'people', 'protocols'];
   const [subtab, setSubtab] = React.useState(initialSubtab || 'owner');
   // Hooks belong at the top of the component. These were briefly declared
   // inside the conditionally-rendered backup block, which meant they
@@ -367,6 +367,8 @@ window.KuBi.Management = function Management({ lang, appointments, treatmentChec
           the staff register, stacked. Each module carries its own
           heading, and stacking keeps a staff record two levels deep
           rather than three. */}
+      {subtab === 'protocols' ? <window.KuBi.Protocols lang={lang} currentUser={currentUser} /> : null}
+
       {subtab === 'people' ? (
         <React.Fragment>
           <window.KuBi.AttendanceModule lang={lang} />

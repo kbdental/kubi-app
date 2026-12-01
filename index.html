@@ -325,6 +325,49 @@
   .kubi-checklist .check-item { padding: 12px 4px; }
   /* V2 — the protocol sheet's sittings */
   .sitting-row { margin: 10px 0 4px; }
+  /* V2.1 — Management > Protocols */
+  .pm-card { padding: 20px; }
+  .pm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pm-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .pm-search { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; min-width: 220px; background: var(--surface); color: var(--ink); }
+  .pm-list { list-style: none; margin: 0; padding: 0; }
+  .pm-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 6px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+  .pm-row:hover { background: var(--bg); }
+  .pm-row-name { flex: 1 1 auto; font-weight: 600; }
+  .pm-row-meta { color: var(--ink-soft); font-size: 13px; }
+  .pm-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .pm-pill-ok { background: rgba(46,125,91,0.12); color: var(--green); }
+  .pm-pill-draft { background: rgba(193,80,46,0.10); color: var(--coral); }
+  .pm-back { margin-bottom: 10px; }
+  .pm-status { padding: 12px 14px; border-radius: 12px; margin: 10px 0; }
+  .pm-status-ok { background: rgba(46,125,91,0.10); }
+  .pm-status-draft { background: rgba(193,80,46,0.08); }
+  .pm-status-sub { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+  .pm-approve { margin-top: 10px; width: auto; padding: 10px 18px; }
+  .pm-note { padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 13px; margin: 8px 0; }
+  .pm-note-warn, .pm-note-bad { color: var(--coral); background: rgba(193,80,46,0.08); }
+  .pm-sitting { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .pm-sitting-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pm-sitting-name { font-weight: 700; font-size: 15px; }
+  .pm-rename { margin-left: 6px; border: 0; background: none; cursor: pointer; color: var(--ink-soft); }
+  .pm-part { margin-top: 10px; }
+  .pm-part-head { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 4px; }
+  .pm-count { display: inline-block; min-width: 20px; text-align: center; padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--ink-soft); }
+  .pm-empty { font-size: 13px; color: var(--ink-soft); padding: 4px 0; }
+  .pm-lines { margin: 0; padding-left: 22px; }
+  .pm-line { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .pm-line > .pm-line-text { display: inline-block; margin-right: 8px; }
+  @media (min-width: 900px) {
+    .pm-line { display: list-item; }
+    .pm-line > .pm-tools { float: right; }
+    .pm-line::after { content: ''; display: block; clear: both; }
+  }
+  .pm-tools { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+  .pm-tools button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 3px 9px; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .pm-tools button:disabled { color: var(--ink-soft); opacity: .5; cursor: default; }
+  .pm-add { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .pm-add input { flex: 1 1 200px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; background: var(--surface); color: var(--ink); }
+  .pm-add .btn-primary, .pm-add .btn-ghost { width: auto; margin-top: 0; padding: 8px 16px; }
   .sitting-case { margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); }
   .sitting-one { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
   .sitting-select { width: 100%; max-width: 420px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
@@ -909,7 +952,7 @@
 
 <script>
   window.KuBi = window.KuBi || {};
-  window.KuBi.BUILD_STAMP = 'Build: 30 Nov 2026, 05:33 pm';
+  window.KuBi.BUILD_STAMP = 'Build: 01 Dec 2026, 01:11 am';
 </script>
 <script>
   // Show a readable message if something fails to load.
@@ -2330,6 +2373,154 @@ window.KuBi.STRINGS = {
   'login.pinHint': {
     en: '4-digit PIN',
     hi: '4 अंकों का पिन'
+  },
+  "management.tab.protocols": {
+    en: "Protocols",
+    hi: "प्रोटोकॉल"
+  },
+  "pm.title": {
+    en: "Treatment protocols",
+    hi: "उपचार प्रोटोकॉल"
+  },
+  "pm.treatments": {
+    en: "treatments",
+    hi: "उपचार"
+  },
+  "pm.allApproved": {
+    en: "all approved",
+    hi: "सभी स्वीकृत"
+  },
+  "pm.awaiting": {
+    en: "awaiting a dentist's approval",
+    hi: "डेंटिस्ट की स्वीकृति बाकी"
+  },
+  "pm.search": {
+    en: "Find a treatment",
+    hi: "उपचार खोजें"
+  },
+  "pm.offline": {
+    en: "Could not reach the KuBi sheet. Showing the built-in protocols; changes cannot be saved until it answers.",
+    hi: "KuBi शीट से संपर्क नहीं हो सका। अंतर्निहित प्रोटोकॉल दिख रहे हैं; बदलाव अभी सेव नहीं होंगे।"
+  },
+  "pm.sitting": {
+    en: "sitting",
+    hi: "सिटिंग"
+  },
+  "pm.sittings": {
+    en: "sittings",
+    hi: "सिटिंग"
+  },
+  "pm.approved": {
+    en: "Approved",
+    hi: "स्वीकृत"
+  },
+  "pm.draft": {
+    en: "Draft",
+    hi: "ड्राफ्ट"
+  },
+  "pm.back": {
+    en: "All protocols",
+    hi: "सभी प्रोटोकॉल"
+  },
+  "pm.approvedLong": {
+    en: "Approved by a dentist",
+    hi: "डेंटिस्ट द्वारा स्वीकृत"
+  },
+  "pm.draftLong": {
+    en: "Draft — awaiting a dentist's approval",
+    hi: "ड्राफ्ट — डेंटिस्ट की स्वीकृति बाकी"
+  },
+  "pm.approvedBy": {
+    en: "Approved by",
+    hi: "स्वीकृत किया"
+  },
+  "pm.changedSince": {
+    en: "It was approved, and has been changed since.",
+    hi: "स्वीकृति के बाद इसमें बदलाव हुआ है।"
+  },
+  "pm.changedNever": {
+    en: "Changed by the clinic, not yet approved.",
+    hi: "क्लिनिक ने बदला, अभी स्वीकृत नहीं।"
+  },
+  "pm.asLoaded": {
+    en: "As in the clinic's protocol sheet.",
+    hi: "क्लिनिक की प्रोटोकॉल शीट के अनुसार।"
+  },
+  "pm.approve": {
+    en: "Approve this protocol",
+    hi: "यह प्रोटोकॉल स्वीकृत करें"
+  },
+  "pm.conflict": {
+    en: "Someone else saved this protocol first. Their version is shown now — check it and make your change again.",
+    hi: "किसी और ने पहले सेव किया। उनका संस्करण अब दिख रहा है — देखकर फिर बदलाव करें।"
+  },
+  "pm.notSaved": {
+    en: "Not saved — the KuBi sheet did not answer. Try again in a moment.",
+    hi: "सेव नहीं हुआ — KuBi शीट ने जवाब नहीं दिया। थोड़ी देर में फिर कोशिश करें।"
+  },
+  "pm.up": {
+    en: "Move up",
+    hi: "ऊपर"
+  },
+  "pm.down": {
+    en: "Move down",
+    hi: "नीचे"
+  },
+  "pm.removeSitting": {
+    en: "Remove sitting",
+    hi: "सिटिंग हटाएं"
+  },
+  "pm.addSitting": {
+    en: "Add a sitting",
+    hi: "सिटिंग जोड़ें"
+  },
+  "pm.sittingExample": {
+    en: "e.g. 5. Review",
+    hi: "जैसे 5. रिव्यू"
+  },
+  "pm.part.room": {
+    en: "Room readiness",
+    hi: "कमरे की तैयारी"
+  },
+  "pm.part.treatment": {
+    en: "Treatment readiness",
+    hi: "उपचार की तैयारी"
+  },
+  "pm.part.after": {
+    en: "After — completion and handover",
+    hi: "बाद में — पूरा करना और सौंपना"
+  },
+  "pm.part.incomplete": {
+    en: "If the sitting is not completed",
+    hi: "अगर सिटिंग पूरी न हो"
+  },
+  "pm.nothing": {
+    en: "Nothing here yet.",
+    hi: "अभी कुछ नहीं।"
+  },
+  "pm.edit": {
+    en: "Edit",
+    hi: "बदलें"
+  },
+  "pm.remove": {
+    en: "Remove",
+    hi: "हटाएं"
+  },
+  "pm.addCheck": {
+    en: "Add a check",
+    hi: "जांच जोड़ें"
+  },
+  "pm.add": {
+    en: "Add",
+    hi: "जोड़ें"
+  },
+  "pm.save": {
+    en: "Save",
+    hi: "सेव"
+  },
+  "pm.cancel": {
+    en: "Cancel",
+    hi: "रद्द"
   },
   'login.connecting': {
     en: 'Connecting to the clinic…',
@@ -5197,6 +5388,305 @@ window.KuBi.PROTOCOL_SHEET = {
   }]
 };
 
+// ---- src/protocolMaster.js ----
+// protocolMaster.js — the treatment protocols, editable inside KuBi.
+//
+// The protocols ship with KuBi (protocolSheet.js, the owner's sheet). The
+// clinic can change them on Management > Protocols. What it changes is
+// saved to the "KuBi Protocols" tab of the KuBi sheet — one row per
+// treatment that was edited or approved — so every terminal checks the
+// same thing. A treatment nobody has changed uses the built-in one.
+//
+// THREE RULES
+//   1. Drafting and approving are different jobs. The owner, the clinic
+//      manager and the lead dentist may change a protocol; only a dentist
+//      may approve one. The sheet says "treating dentist must review and
+//      approve".
+//   2. Any change sends an approved protocol back to draft. An approval is
+//      of a version; a protocol changed after it is not what was approved.
+//   3. A save names the version it started from. If another terminal saved
+//      first, the save is refused and the newer protocol is shown — never
+//      silently overwritten.
+//
+// Kept in memory, read from the sheet — never browser storage.
+
+window.KuBi = window.KuBi || {};
+window.KuBi.PROTOCOL_EDIT_ROLES = ['owner_admin', 'clinic_manager', 'lead_dentist'];
+window.KuBi.PROTOCOL_APPROVE_ROLES = ['lead_dentist', 'associate_dentist'];
+window.KuBi.PROTOCOL_PARTS = ['room', 'treatment', 'after', 'incomplete'];
+window.KuBi.mayEditProtocols = function (roleId) {
+  return window.KuBi.PROTOCOL_EDIT_ROLES.indexOf(roleId) !== -1;
+};
+window.KuBi.mayApproveProtocols = function (roleId) {
+  return window.KuBi.PROTOCOL_APPROVE_ROLES.indexOf(roleId) !== -1;
+};
+function _pmClone(x) {
+  return JSON.parse(JSON.stringify(x));
+}
+function _pmText(raw) {
+  return String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * One change to a treatment's sittings. Pure: returns the new sittings, or
+ * { error } in words a person can act on.
+ *
+ *   { kind: 'addLine',    sitting, part, text }
+ *   { kind: 'editLine',   sitting, part, index, text }
+ *   { kind: 'moveLine',   sitting, part, index, dir: -1 | 1 }
+ *   { kind: 'removeLine', sitting, part, index }
+ *   { kind: 'addSitting', label }
+ *   { kind: 'renameSitting', sitting, label }
+ *   { kind: 'moveSitting',   sitting, dir }
+ *   { kind: 'removeSitting', sitting }
+ */
+window.KuBi.protocolEdit = function (sittings, e) {
+  const out = _pmClone(sittings || []);
+  const s = out[e.sitting];
+  const needSitting = ['addLine', 'editLine', 'moveLine', 'removeLine', 'renameSitting', 'moveSitting', 'removeSitting'];
+  if (needSitting.indexOf(e.kind) !== -1 && !s) return {
+    error: 'That sitting is no longer in this protocol.'
+  };
+  if (e.part !== undefined && window.KuBi.PROTOCOL_PARTS.indexOf(e.part) === -1) return {
+    error: 'That is not part of a sitting.'
+  };
+  const list = s && e.part ? s[e.part] : null;
+  const swap = function (arr, i, j) {
+    if (j < 0 || j >= arr.length || i < 0 || i >= arr.length) return false;
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+    return true;
+  };
+  switch (e.kind) {
+    case 'addLine':
+      {
+        const text = _pmText(e.text);
+        if (!text) return {
+          error: 'Please write the check.'
+        };
+        list.push(text);
+        return out;
+      }
+    case 'editLine':
+      {
+        const text = _pmText(e.text);
+        if (!text) return {
+          error: 'Please write the check.'
+        };
+        if (list[e.index] === undefined) return {
+          error: 'That check is no longer in this protocol.'
+        };
+        list[e.index] = text;
+        return out;
+      }
+    case 'moveLine':
+      return swap(list, e.index, e.index + e.dir) ? out : {
+        error: 'That check cannot move further.'
+      };
+    case 'removeLine':
+      if (list[e.index] === undefined) return {
+        error: 'That check is no longer in this protocol.'
+      };
+      list.splice(e.index, 1);
+      return out;
+    case 'addSitting':
+      {
+        const label = _pmText(e.label);
+        if (!label) return {
+          error: 'Please name the sitting.'
+        };
+        out.push({
+          label: label,
+          room: [],
+          treatment: [],
+          after: [],
+          incomplete: []
+        });
+        return out;
+      }
+    case 'renameSitting':
+      {
+        const label = _pmText(e.label);
+        if (!label) return {
+          error: 'Please name the sitting.'
+        };
+        s.label = label;
+        return out;
+      }
+    case 'moveSitting':
+      return swap(out, e.sitting, e.sitting + e.dir) ? out : {
+        error: 'That sitting cannot move further.'
+      };
+    case 'removeSitting':
+      if (out.length === 1) return {
+        error: 'A treatment needs at least one sitting.'
+      };
+      out.splice(e.sitting, 1);
+      return out;
+    default:
+      return {
+        error: 'Unknown change.'
+      };
+  }
+};
+
+/** What stops this protocol being approved, in plain words. Empty = may approve. */
+window.KuBi.protocolBlockers = function (sittings) {
+  const out = [];
+  if (!sittings || !sittings.length) out.push('It has no sittings.');
+  (sittings || []).forEach(function (s) {
+    if (!s.room.length) out.push(s.label + ': room readiness is empty.');
+    if (!s.treatment.length) out.push(s.label + ': treatment readiness is empty.');
+    if (!s.after.length) out.push(s.label + ': the After list is empty.');
+  });
+  return out;
+};
+window.KuBi.protocolStore = function () {
+  let rows = {}; // treatment -> saved row (only changed treatments)
+  let reachable = null; // null: not asked yet · true · false
+  let listeners = [];
+  function notify() {
+    listeners.slice().forEach(function (fn) {
+      try {
+        fn();
+      } catch (e) {/* keep going */}
+    });
+  }
+  function sheet() {
+    return window.KuBi.PROTOCOL_SHEET || {};
+  }
+  function put(name, sittings, by, status) {
+    const sync = window.KuBi.historySync;
+    if (!sync || !sync.isConfigured() || !sync.protocolPut) {
+      return Promise.resolve({
+        ok: false,
+        reason: 'offline'
+      });
+    }
+    const base = rows[name] ? rows[name].version : 0;
+    return sync.protocolPut({
+      treatment: name,
+      sittings: sittings,
+      baseVersion: base,
+      by: by || '',
+      status: status
+    }).then(function (json) {
+      if (!json) return {
+        ok: false,
+        reason: 'offline'
+      };
+      if (json.status === 'conflict') {
+        if (json.current) rows[name] = json.current;else delete rows[name];
+        notify();
+        return {
+          ok: false,
+          reason: 'conflict'
+        };
+      }
+      rows[name] = json.row;
+      notify();
+      return {
+        ok: true
+      };
+    });
+  }
+  return {
+    names: function () {
+      return Object.keys(sheet());
+    },
+    /** The protocol in force: the clinic's saved one, or the built-in one. */
+    sittingsOf: function (name) {
+      return rows[name] ? rows[name].sittings : sheet()[name] || null;
+    },
+    infoOf: function (name) {
+      const r = rows[name];
+      return {
+        changed: !!r,
+        status: r ? r.status : 'DRAFT',
+        version: r ? r.version : 0,
+        approvedBy: r ? r.approvedBy : null,
+        approvedAt: r ? r.approvedAt : null,
+        approvedVersion: r ? r.approvedVersion : null,
+        updatedBy: r ? r.updatedBy : null
+      };
+    },
+    reachable: function () {
+      return reachable;
+    },
+    hydrate: function () {
+      const sync = window.KuBi.historySync;
+      if (!sync || !sync.isConfigured() || !sync.protocolsAll) {
+        reachable = false;
+        notify();
+        return Promise.resolve(false);
+      }
+      return sync.protocolsAll().then(function (list) {
+        if (!list) {
+          reachable = false;
+          notify();
+          return false;
+        }
+        const next = {};
+        list.forEach(function (r) {
+          if (r && r.treatment && Array.isArray(r.sittings)) next[r.treatment] = r;
+        });
+        rows = next;
+        reachable = true;
+        notify();
+        return true;
+      });
+    },
+    /** Apply one change and save it. Resolves to { ok } or { ok: false, reason | error }. */
+    edit: function (name, change, by) {
+      const next = window.KuBi.protocolEdit(this.sittingsOf(name), change);
+      if (next.error) return Promise.resolve({
+        ok: false,
+        error: next.error
+      });
+      return put(name, next, by, 'DRAFT');
+    },
+    approve: function (name, by, roleId) {
+      if (!window.KuBi.mayApproveProtocols(roleId)) return Promise.resolve({
+        ok: false,
+        error: 'Only a dentist may approve a protocol.'
+      });
+      const blockers = window.KuBi.protocolBlockers(this.sittingsOf(name));
+      if (blockers.length) return Promise.resolve({
+        ok: false,
+        error: blockers.join(' ')
+      });
+      if (this.infoOf(name).status === 'APPROVED') return Promise.resolve({
+        ok: false,
+        error: 'This version is already approved.'
+      });
+      return put(name, this.sittingsOf(name), by, 'APPROVED');
+    },
+    subscribe: function (fn) {
+      listeners.push(fn);
+      return function () {
+        listeners = listeners.filter(function (l) {
+          return l !== fn;
+        });
+      };
+    },
+    // Test seams.
+    reset: function () {
+      rows = {};
+      reachable = null;
+      listeners = [];
+    },
+    _set: function (list) {
+      rows = {};
+      (list || []).forEach(function (r) {
+        rows[r.treatment] = r;
+      });
+      reachable = true;
+      notify();
+    }
+  };
+}();
+
 // ---- src/treatmentChecklists.js ----
 // treatmentChecklists.js — per-procedure-type readiness checks.
 // V2: the procedure types the clinic's protocol sheet covers read it, per
@@ -5304,11 +5794,14 @@ window.KuBi.PROTOCOL_FOR_PROCEDURE = {
 /** The sheet's sittings for a procedure type, in order, or null if it has none. */
 window.KuBi.protocolSittings = function (procedureType) {
   const names = window.KuBi.PROTOCOL_FOR_PROCEDURE[procedureType];
-  const sheet = window.KuBi.PROTOCOL_SHEET || {};
   if (!names) return null;
+  // The protocol in force: what the clinic saved in the protocol master,
+  // or the built-in sheet where nobody has changed it.
+  const store = window.KuBi.protocolStore;
+  const sheet = window.KuBi.PROTOCOL_SHEET || {};
   const out = [];
   names.forEach(function (n) {
-    (sheet[n] || []).forEach(function (s) {
+    ((store ? store.sittingsOf(n) : sheet[n]) || []).forEach(function (s) {
       out.push(s);
     });
   });
@@ -9277,6 +9770,27 @@ window.KuBi.historySync = function () {
         return !!json;
       });
     },
+    // ---- the protocol master: only treatments the clinic has changed ----
+    // null means unreachable (or a deployment from before the protocol
+    // master); an empty array means nothing has been changed yet.
+    protocolsAll: function () {
+      return request({
+        action: 'protocolsAll'
+      }).then(function (json) {
+        return json && Array.isArray(json.rows) ? json.rows : null;
+      });
+    },
+    // Resolves to { status: 'ok', row } or { status: 'conflict', current },
+    // or null when the sheet could not be reached.
+    protocolPut: function (protocol) {
+      return request({
+        action: 'protocolPut',
+        body: {
+          protocol: protocol
+        },
+        allowConflict: true
+      });
+    },
     /** What copies exist for a date, newest first. */
     dayBackups: function (date) {
       return request({
@@ -12478,6 +12992,439 @@ window.KuBi.MIS = function MIS(props) {
   }, t('mis.excNote', lang))) : null);
 };
 
+// ---- src/Protocols.jsx ----
+// Protocols.jsx — Management > Protocols. The protocol master.
+//
+// Every treatment in the clinic's protocol sheet, sitting by sitting: room
+// readiness, treatment readiness, after, and what to record if the sitting
+// is not completed. People whose role drafts protocols can change them;
+// dentists approve them. Saved to the KuBi sheet, so every terminal checks
+// the same thing (protocolMaster.js).
+
+window.KuBi = window.KuBi || {};
+window.KuBi.Protocols = function Protocols({
+  lang,
+  currentUser
+}) {
+  const t = window.KuBi.t;
+  const store = window.KuBi.protocolStore;
+  const [, setSeen] = React.useState(0);
+  const [open, setOpen] = React.useState(null);
+  const [query, setQuery] = React.useState('');
+  React.useEffect(function () {
+    const off = store.subscribe(function () {
+      setSeen(function (n) {
+        return n + 1;
+      });
+    });
+    if (store.reachable() === null) store.hydrate();
+    return off;
+  }, []);
+  const roleId = currentUser && currentUser.role;
+  const mayEdit = window.KuBi.mayEditProtocols(roleId);
+  const mayApprove = window.KuBi.mayApproveProtocols(roleId);
+  if (open) {
+    return /*#__PURE__*/React.createElement(ProtocolDetail, {
+      name: open,
+      back: function () {
+        setOpen(null);
+      },
+      lang: lang,
+      mayEdit: mayEdit,
+      mayApprove: mayApprove,
+      currentUser: currentUser
+    });
+  }
+  const names = store.names();
+  const shown = names.filter(function (n) {
+    return n.toLowerCase().indexOf(query.trim().toLowerCase()) !== -1;
+  });
+  const drafts = names.filter(function (n) {
+    return store.infoOf(n).status !== 'APPROVED';
+  }).length;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card pm-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pm-head"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "pm-title"
+  }, t('pm.title', lang)), /*#__PURE__*/React.createElement("div", {
+    className: "module-sub"
+  }, names.length, " ", t('pm.treatments', lang), " \xB7 ", drafts === 0 ? t('pm.allApproved', lang) : drafts + ' ' + t('pm.awaiting', lang))), /*#__PURE__*/React.createElement("input", {
+    className: "pm-search",
+    placeholder: t('pm.search', lang),
+    value: query,
+    onChange: function (e) {
+      setQuery(e.target.value);
+    },
+    "aria-label": t('pm.search', lang)
+  })), store.reachable() === false ? /*#__PURE__*/React.createElement("div", {
+    className: "pm-note pm-note-warn"
+  }, t('pm.offline', lang)) : null, /*#__PURE__*/React.createElement("ul", {
+    className: "pm-list"
+  }, shown.map(function (n) {
+    const info = store.infoOf(n);
+    const sittings = store.sittingsOf(n) || [];
+    return /*#__PURE__*/React.createElement("li", {
+      key: n
+    }, /*#__PURE__*/React.createElement("button", {
+      className: "pm-row",
+      onClick: function () {
+        setOpen(n);
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pm-row-name"
+    }, n), /*#__PURE__*/React.createElement("span", {
+      className: "pm-row-meta"
+    }, sittings.length, " ", sittings.length === 1 ? t('pm.sitting', lang) : t('pm.sittings', lang)), /*#__PURE__*/React.createElement("span", {
+      className: 'pm-pill ' + (info.status === 'APPROVED' ? 'pm-pill-ok' : 'pm-pill-draft')
+    }, info.status === 'APPROVED' ? t('pm.approved', lang) : t('pm.draft', lang))));
+  })));
+};
+function ProtocolDetail({
+  name,
+  back,
+  lang,
+  mayEdit,
+  mayApprove,
+  currentUser
+}) {
+  const t = window.KuBi.t;
+  const store = window.KuBi.protocolStore;
+  const [, setSeen] = React.useState(0);
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState(null);
+  React.useEffect(function () {
+    return store.subscribe(function () {
+      setSeen(function (n) {
+        return n + 1;
+      });
+    });
+  }, []);
+  const sittings = store.sittingsOf(name) || [];
+  const info = store.infoOf(name);
+  const blockers = window.KuBi.protocolBlockers(sittings);
+  const by = currentUser ? currentUser.name : '';
+  function result(r) {
+    setBusy(false);
+    if (r.ok) {
+      setMsg(null);
+      return true;
+    }
+    if (r.error) setMsg({
+      bad: true,
+      text: r.error
+    });else if (r.reason === 'conflict') setMsg({
+      bad: true,
+      text: t('pm.conflict', lang)
+    });else setMsg({
+      bad: true,
+      text: t('pm.notSaved', lang)
+    });
+    return false;
+  }
+  function change(c) {
+    setBusy(true);
+    return store.edit(name, c, by).then(result);
+  }
+  function approve() {
+    setBusy(true);
+    store.approve(name, by, currentUser && currentUser.role).then(result);
+  }
+  const approved = info.status === 'APPROVED';
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card pm-card"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn-ghost pm-back",
+    onClick: back
+  }, "\u2190 ", t('pm.back', lang)), /*#__PURE__*/React.createElement("div", {
+    className: "pm-title"
+  }, name), /*#__PURE__*/React.createElement("div", {
+    className: 'pm-status ' + (approved ? 'pm-status-ok' : 'pm-status-draft')
+  }, /*#__PURE__*/React.createElement("strong", null, approved ? t('pm.approvedLong', lang) : t('pm.draftLong', lang)), /*#__PURE__*/React.createElement("div", {
+    className: "pm-status-sub"
+  }, approved ? t('pm.approvedBy', lang) + ' ' + (info.approvedBy || '') + (info.approvedAt ? ' · ' + new Date(info.approvedAt).toLocaleDateString('en-IN') : '') : info.approvedVersion ? t('pm.changedSince', lang) : info.changed ? t('pm.changedNever', lang) : t('pm.asLoaded', lang)), mayApprove && !approved ? /*#__PURE__*/React.createElement("button", {
+    className: 'btn-primary pm-approve' + (blockers.length || busy ? ' btn-disabled' : ''),
+    disabled: !!blockers.length || busy,
+    onClick: approve
+  }, t('pm.approve', lang)) : null), !approved && blockers.length ? /*#__PURE__*/React.createElement("div", {
+    className: "pm-note pm-note-warn"
+  }, blockers.map(function (b) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: b
+    }, b);
+  })) : null, msg ? /*#__PURE__*/React.createElement("div", {
+    className: 'pm-note ' + (msg.bad ? 'pm-note-bad' : '')
+  }, msg.text) : null, sittings.map(function (s, si) {
+    return /*#__PURE__*/React.createElement("div", {
+      className: "pm-sitting",
+      key: si + s.label
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "pm-sitting-head"
+    }, /*#__PURE__*/React.createElement(SittingName, {
+      label: s.label,
+      mayEdit: mayEdit,
+      busy: busy,
+      onSave: function (label) {
+        return change({
+          kind: 'renameSitting',
+          sitting: si,
+          label: label
+        });
+      }
+    }), mayEdit ? /*#__PURE__*/React.createElement("span", {
+      className: "pm-tools"
+    }, /*#__PURE__*/React.createElement("button", {
+      disabled: busy || si === 0,
+      onClick: function () {
+        change({
+          kind: 'moveSitting',
+          sitting: si,
+          dir: -1
+        });
+      },
+      "aria-label": t('pm.up', lang)
+    }, "\u2191"), /*#__PURE__*/React.createElement("button", {
+      disabled: busy || si === sittings.length - 1,
+      onClick: function () {
+        change({
+          kind: 'moveSitting',
+          sitting: si,
+          dir: 1
+        });
+      },
+      "aria-label": t('pm.down', lang)
+    }, "\u2193"), /*#__PURE__*/React.createElement("button", {
+      disabled: busy || sittings.length === 1,
+      onClick: function () {
+        change({
+          kind: 'removeSitting',
+          sitting: si
+        });
+      }
+    }, t('pm.removeSitting', lang))) : null), window.KuBi.PROTOCOL_PARTS.map(function (part) {
+      return /*#__PURE__*/React.createElement(Part, {
+        key: part,
+        part: part,
+        lines: s[part] || [],
+        lang: lang,
+        mayEdit: mayEdit,
+        busy: busy,
+        change: function (c) {
+          return change(Object.assign({
+            sitting: si,
+            part: part
+          }, c));
+        }
+      });
+    }));
+  }), mayEdit ? /*#__PURE__*/React.createElement("div", {
+    className: "pm-sitting"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "field-label"
+  }, t('pm.addSitting', lang)), /*#__PURE__*/React.createElement(AddLine, {
+    placeholder: t('pm.sittingExample', lang),
+    busy: busy,
+    lang: lang,
+    onAdd: function (label) {
+      return change({
+        kind: 'addSitting',
+        label: label
+      });
+    }
+  })) : null);
+}
+function Part({
+  part,
+  lines,
+  lang,
+  mayEdit,
+  busy,
+  change
+}) {
+  const t = window.KuBi.t;
+  const [editing, setEditing] = React.useState(null);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pm-part"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pm-part-head"
+  }, t('pm.part.' + part, lang), " ", /*#__PURE__*/React.createElement("span", {
+    className: "pm-count"
+  }, lines.length)), lines.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "pm-empty"
+  }, t('pm.nothing', lang)) : null, /*#__PURE__*/React.createElement("ol", {
+    className: "pm-lines"
+  }, lines.map(function (line, i) {
+    if (editing === i) {
+      return /*#__PURE__*/React.createElement("li", {
+        key: i,
+        className: "pm-line"
+      }, /*#__PURE__*/React.createElement(EditText, {
+        value: line,
+        busy: busy,
+        lang: lang,
+        onCancel: function () {
+          setEditing(null);
+        },
+        onSave: function (text) {
+          return change({
+            kind: 'editLine',
+            index: i,
+            text: text
+          }).then(function (ok) {
+            if (ok) setEditing(null);
+            return ok;
+          });
+        }
+      }));
+    }
+    return /*#__PURE__*/React.createElement("li", {
+      key: i,
+      className: "pm-line"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pm-line-text"
+    }, line), mayEdit ? /*#__PURE__*/React.createElement("span", {
+      className: "pm-tools"
+    }, /*#__PURE__*/React.createElement("button", {
+      disabled: busy || i === 0,
+      onClick: function () {
+        change({
+          kind: 'moveLine',
+          index: i,
+          dir: -1
+        });
+      },
+      "aria-label": t('pm.up', lang)
+    }, "\u2191"), /*#__PURE__*/React.createElement("button", {
+      disabled: busy || i === lines.length - 1,
+      onClick: function () {
+        change({
+          kind: 'moveLine',
+          index: i,
+          dir: 1
+        });
+      },
+      "aria-label": t('pm.down', lang)
+    }, "\u2193"), /*#__PURE__*/React.createElement("button", {
+      disabled: busy,
+      onClick: function () {
+        setEditing(i);
+      }
+    }, t('pm.edit', lang)), /*#__PURE__*/React.createElement("button", {
+      disabled: busy,
+      onClick: function () {
+        change({
+          kind: 'removeLine',
+          index: i
+        });
+      }
+    }, t('pm.remove', lang))) : null);
+  })), mayEdit ? /*#__PURE__*/React.createElement(AddLine, {
+    placeholder: t('pm.addCheck', lang),
+    busy: busy,
+    lang: lang,
+    onAdd: function (text) {
+      return change({
+        kind: 'addLine',
+        text: text
+      });
+    }
+  }) : null);
+}
+function SittingName({
+  label,
+  mayEdit,
+  busy,
+  onSave
+}) {
+  const [editing, setEditing] = React.useState(false);
+  if (editing) {
+    return /*#__PURE__*/React.createElement(EditText, {
+      value: label,
+      busy: busy,
+      onCancel: function () {
+        setEditing(false);
+      },
+      onSave: function (v) {
+        return onSave(v).then(function (ok) {
+          if (ok) setEditing(false);
+          return ok;
+        });
+      }
+    });
+  }
+  return /*#__PURE__*/React.createElement("span", {
+    className: "pm-sitting-name"
+  }, label, mayEdit ? /*#__PURE__*/React.createElement("button", {
+    className: "pm-rename",
+    disabled: busy,
+    onClick: function () {
+      setEditing(true);
+    }
+  }, "\u270E") : null);
+}
+function AddLine({
+  placeholder,
+  busy,
+  onAdd,
+  lang
+}) {
+  const t = window.KuBi.t;
+  const [text, setText] = React.useState('');
+  return /*#__PURE__*/React.createElement("form", {
+    className: "pm-add",
+    onSubmit: function (e) {
+      e.preventDefault();
+      if (!text.trim()) return;
+      onAdd(text).then(function (ok) {
+        if (ok) setText('');
+      });
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: text,
+    placeholder: placeholder,
+    "aria-label": placeholder,
+    onChange: function (e) {
+      setText(e.target.value);
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "submit",
+    className: "btn-primary",
+    disabled: busy || !text.trim()
+  }, t('pm.add', lang)));
+}
+function EditText({
+  value,
+  busy,
+  onSave,
+  onCancel,
+  lang
+}) {
+  const t = window.KuBi.t;
+  const [text, setText] = React.useState(value);
+  return /*#__PURE__*/React.createElement("form", {
+    className: "pm-add",
+    onSubmit: function (e) {
+      e.preventDefault();
+      onSave(text);
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: text,
+    autoFocus: true,
+    onChange: function (e) {
+      setText(e.target.value);
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "submit",
+    className: "btn-primary",
+    disabled: busy || text.trim() === value || !text.trim()
+  }, t('pm.save', lang)), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "btn-ghost",
+    onClick: onCancel
+  }, t('pm.cancel', lang)));
+}
+
 // ---- src/Management.jsx ----
 // Management.jsx — the MANAGEMENT area. Tabs: Owner, MIS, People.
 // The default is the Owner View: one screen answering "what
@@ -12516,7 +13463,7 @@ window.KuBi.Management = function Management({
   goTo
 }) {
   const t = window.KuBi.t;
-  const TABS = ['owner', 'mis', 'people'];
+  const TABS = ['owner', 'mis', 'people', 'protocols'];
   const [subtab, setSubtab] = React.useState(initialSubtab || 'owner');
   // Hooks belong at the top of the component. These were briefly declared
   // inside the conditionally-rendered backup block, which meant they
@@ -12838,6 +13785,9 @@ window.KuBi.Management = function Management({
     attention: attention,
     describe: attentionText,
     goTo: goTo
+  }) : null, subtab === 'protocols' ? /*#__PURE__*/React.createElement(window.KuBi.Protocols, {
+    lang: lang,
+    currentUser: currentUser
   }) : null, subtab === 'people' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(window.KuBi.AttendanceModule, {
     lang: lang
   }), /*#__PURE__*/React.createElement(window.KuBi.EmployeeMaster, {
@@ -13921,6 +14871,19 @@ function App() {
   const [user, setUser] = React.useState(null);
   const [lang, setLang] = React.useState('en');
   const feed = useClinicFeed();
+  // The clinic's saved protocol changes, so every checklist uses the
+  // protocol in force rather than the built-in one. Re-render when they change.
+  const [, setProtocolsSeen] = React.useState(0);
+  React.useEffect(function () {
+    const store = window.KuBi.protocolStore;
+    const off = store.subscribe(function () {
+      setProtocolsSeen(function (n) {
+        return n + 1;
+      });
+    });
+    store.hydrate();
+    return off;
+  }, []);
   const day = useClinicDay();
   day.setSavedBy(user ? user.name : null);
   if (!user) return /*#__PURE__*/React.createElement(LoginScreen, {

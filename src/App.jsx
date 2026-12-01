@@ -854,6 +854,15 @@ function App() {
   const [user, setUser] = React.useState(null);
   const [lang, setLang] = React.useState('en');
   const feed = useClinicFeed();
+  // The clinic's saved protocol changes, so every checklist uses the
+  // protocol in force rather than the built-in one. Re-render when they change.
+  const [, setProtocolsSeen] = React.useState(0);
+  React.useEffect(function () {
+    const store = window.KuBi.protocolStore;
+    const off = store.subscribe(function () { setProtocolsSeen(function (n) { return n + 1; }); });
+    store.hydrate();
+    return off;
+  }, []);
   const day = useClinicDay();
   day.setSavedBy(user ? user.name : null);
   if (!user) return <LoginScreen onLogin={setUser} lang={lang} setLang={setLang} feed={feed} />;

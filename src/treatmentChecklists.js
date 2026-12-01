@@ -106,10 +106,15 @@ window.KuBi.PROTOCOL_FOR_PROCEDURE = {
 /** The sheet's sittings for a procedure type, in order, or null if it has none. */
 window.KuBi.protocolSittings = function (procedureType) {
   const names = window.KuBi.PROTOCOL_FOR_PROCEDURE[procedureType];
-  const sheet = window.KuBi.PROTOCOL_SHEET || {};
   if (!names) return null;
+  // The protocol in force: what the clinic saved in the protocol master,
+  // or the built-in sheet where nobody has changed it.
+  const store = window.KuBi.protocolStore;
+  const sheet = window.KuBi.PROTOCOL_SHEET || {};
   const out = [];
-  names.forEach(function (n) { (sheet[n] || []).forEach(function (s) { out.push(s); }); });
+  names.forEach(function (n) {
+    ((store ? store.sittingsOf(n) : sheet[n]) || []).forEach(function (s) { out.push(s); });
+  });
   return out.length ? out : null;
 };
 

@@ -247,6 +247,28 @@ check('a visit with no case is refused', post('caseVisitPut', { visit: { date: '
 check('the visits tab holds no patient names',
       VISIT_HEADERS.indexOf('patient') === -1 && !('patient' in get('caseVisitsAll').rows[0]));
 
+// ---- the protocol master ----
+const SIT = [{ label: '1. Tooth preparation', room: ['Room clean'], treatment: ['Consent addressed'],
+               after: ['Clinical record updated'], incomplete: ['If not completed: record reason'] }];
+check('no protocol has been changed yet, so there are no rows', get('protocolsAll').rows.length === 0);
+const p1 = post('protocolPut', { protocol: { treatment: 'Crown and Bridge', sittings: SIT, baseVersion: 0, by: 'Clinic Manager' } });
+check('the first edit is saved as version 1, a draft', p1.status === 'ok' && p1.row.version === 1 && p1.row.status === 'DRAFT');
+const stale = post('protocolPut', { protocol: { treatment: 'Crown and Bridge', sittings: SIT, baseVersion: 0, by: 'Other PC' } });
+check('a save from a stale screen is refused, with what is stored now',
+      stale.status === 'conflict' && stale.current && stale.current.version === 1);
+const ap = post('protocolPut', { protocol: { treatment: 'Crown and Bridge', sittings: SIT, baseVersion: 1, status: 'APPROVED', by: 'Dr. Ananya Rao' } });
+check('approving keeps the version and records who approved which version',
+      ap.status === 'ok' && ap.row.version === 1 && ap.row.status === 'APPROVED' &&
+      ap.row.approvedBy === 'Dr. Ananya Rao' && ap.row.approvedVersion === 1);
+const SIT2 = JSON.parse(JSON.stringify(SIT)); SIT2[0].after.push('Warranty card issued');
+const ed = post('protocolPut', { protocol: { treatment: 'Crown and Bridge', sittings: SIT2, baseVersion: 1, by: 'Clinic Manager' } });
+check('an edit after approval is a new version, back to draft, keeping the earlier approval on record',
+      ed.status === 'ok' && ed.row.version === 2 && ed.row.status === 'DRAFT' && ed.row.approvedVersion === 1);
+const all = get('protocolsAll').rows;
+check('one row per treatment, read back as saved',
+      all.length === 1 && all[0].sittings[0].after.indexOf('Warranty card issued') !== -1);
+check('a protocol with no sittings is refused', post('protocolPut', { protocol: { treatment: 'X' } }).status === 'error');
+
 // ---- summary ----
 const failed = results.filter(r => !r.pass);
 console.log('\n================================');

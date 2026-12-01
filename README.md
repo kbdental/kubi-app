@@ -13,7 +13,7 @@ React is bundled in.
 ```bash
 npm install
 npm run build     # compiles src/ -> KuBi.html
-npm test          # builds, then runs 400 journey + 7 bundle + 35 Apps Script + 76 gateway checks
+npm test          # builds, then runs 412 journey + 7 bundle + 42 Apps Script + 76 gateway checks
 ```
 
 `KuBi.html` and `index.html` are generated (the same file; `index.html` is
@@ -69,7 +69,20 @@ sheet only): 42 treatments, 102 sittings.
   Retainer, Paediatric Treatment, TMD Assessment and Night Guard/Splint are
   not in the sheet, so they keep their earlier lists.
 
-To change a protocol, edit the spreadsheet, then:
+### Changing a protocol inside KuBi (V2.1)
+
+**Management → Protocols** lists every treatment, sitting by sitting.
+
+- The Owner/Admin, Clinic Manager and Lead Dentist can add, reword,
+  reorder and remove checks, and add, rename, reorder or remove sittings.
+- A Lead or Associate Dentist approves a protocol. Any later change sends
+  it back to draft, and the screen says it was changed since approval.
+- Changes save to the **KuBi Protocols** tab of the KuBi sheet (one row per
+  changed treatment), so every terminal checks the same thing. A save from
+  a screen that is out of date is refused and the newer version shown.
+- Needs `KuBi_History.gs` version 7 deployed (see its header).
+
+To replace the built-in protocols wholesale, edit the spreadsheet, then:
 
 ```bash
 python3 tools/import-protocols.py   # sheet -> src/protocolSheet.js

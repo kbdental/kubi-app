@@ -30,11 +30,12 @@ var TOKEN = 'kb-b5mdu6-vpa25g-fkxfcf';   // must match SHEETS_CONFIG.token in Ku
 // Bumped whenever this file changes in a way a deployment must pick up.
 // `ping` reports it, so "is the new version actually live" is answerable
 // without writing anything to the sheet.
-var SCRIPT_VERSION = 6;
+var SCRIPT_VERSION = 7;   // 7: the protocol master (KuBi Protocols tab)
 var SHEET_NAME = 'KuBi History';   // one row per finished day
 var DAY_SHEET_NAME = 'KuBi Day';   // the day in progress, so a refresh loses nothing
 var BACKUP_SHEET_NAME = 'KuBi Day Backup';   // periodic copies, so a day can be wound back
 var VISIT_SHEET_NAME = 'KuBi Case Visits';   // one row per case per date, so a case outlives the day
+var PROTOCOL_SHEET_NAME = 'KuBi Protocols';   // one row per treatment the clinic has edited or approved
 
 // Column order is the contract with buildSnapshot() in src/history.js.
 // Append new fields at the END so existing rows keep their meaning.
@@ -456,6 +457,101 @@ function caseVisitPut_(v) {
   }
 }
 
+// ── the protocol master ─────────────────────────────────────────────
+// The treatment protocols ship inside KuBi (the owner's sheet). This tab
+// holds only what the clinic has CHANGED: one row per treatment that was
+// edited or approved, with its whole protocol as JSON. A treatment with no
+// row uses the built-in one. Each row carries a version: a save names the
+// version it started from and is refused if somebody saved since, so two
+// terminals can never overwrite each other's edit.
+var PROTOCOL_HEADERS = ['treatment', 'version', 'status', 'sittings', 'approvedBy', 'approvedAt',
+                        'approvedVersion', 'updatedBy', 'updatedAt'];
+
+function protocolSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(PROTOCOL_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(PROTOCOL_SHEET_NAME);
+    sh.appendRow(PROTOCOL_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange('A:A').setNumberFormat('@');
+    sh.getRange('D:D').setNumberFormat('@');   // JSON stays text
+  }
+  ensureHeaders_(sh, PROTOCOL_HEADERS);
+  return sh;
+}
+
+function protocolRowOf_(sh, name) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var col = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < col.length; i++) if (String(col[i][0]) === name) return i + 2;
+  return 0;
+}
+
+function protocolFromRow_(v) {
+  var sittings = [];
+  try { sittings = JSON.parse(String(v[3] || '[]')); } catch (e) { sittings = null; }
+  return {
+    treatment: String(v[0]), version: Number(v[1]) || 1, status: String(v[2] || 'DRAFT'),
+    sittings: sittings, approvedBy: v[4] ? String(v[4]) : null,
+    approvedAt: v[5] instanceof Date ? v[5].toISOString() : (v[5] ? String(v[5]) : null),
+    approvedVersion: v[6] === '' || v[6] == null ? null : Number(v[6]),
+    updatedBy: v[7] ? String(v[7]) : null,
+    updatedAt: v[8] instanceof Date ? v[8].toISOString() : (v[8] ? String(v[8]) : null),
+  };
+}
+
+function protocolsAll_() {
+  var sh = protocolSheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return { status: 'ok', rows: [] };
+  var rows = sh.getRange(2, 1, last - 1, PROTOCOL_HEADERS.length).getValues()
+    .filter(function (v) { return v[0]; })
+    .map(protocolFromRow_)
+    .filter(function (r) { return Array.isArray(r.sittings); });   // an unreadable row is skipped, never guessed
+  return { status: 'ok', rows: rows };
+}
+
+/**
+ * Save one treatment's protocol. `baseVersion` is the version the editor
+ * started from (0 for a treatment never saved before). A mismatch is a
+ * conflict: the current row is returned so KuBi can show what changed.
+ */
+function protocolPut_(p) {
+  if (!p || !p.treatment || !Array.isArray(p.sittings)) {
+    return { status: 'error', message: 'protocol needs a treatment and its sittings' };
+  }
+  var json = JSON.stringify(p.sittings);
+  if (json.length > 45000) return { status: 'error', message: 'protocol too long to store' };
+  var status = p.status === 'APPROVED' ? 'APPROVED' : 'DRAFT';
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return { status: 'error', message: 'busy' }; }
+  try {
+    var sh = protocolSheet_();
+    var at = protocolRowOf_(sh, String(p.treatment));
+    var current = at ? protocolFromRow_(sh.getRange(at, 1, 1, PROTOCOL_HEADERS.length).getValues()[0]) : null;
+    var currentVersion = current ? current.version : 0;
+    if (Number(p.baseVersion || 0) !== currentVersion) {
+      return { status: 'conflict', current: current };
+    }
+    var version = status === 'APPROVED' && current && current.sittings && json === JSON.stringify(current.sittings)
+      ? currentVersion            // approving does not change the protocol, so not its version
+      : currentVersion + 1;
+    if (!current && status === 'APPROVED') version = 1;
+    var row = [String(p.treatment), version, status, json,
+               status === 'APPROVED' ? String(p.by || '') : (current ? (current.approvedBy || '') : ''),
+               status === 'APPROVED' ? new Date().toISOString() : (current ? (current.approvedAt || '') : ''),
+               status === 'APPROVED' ? version : (current && current.approvedVersion != null ? current.approvedVersion : ''),
+               String(p.by || ''), new Date()];
+    if (at) sh.getRange(at, 1, 1, PROTOCOL_HEADERS.length).setValues([row]);
+    else sh.appendRow(row);
+    return { status: 'ok', row: protocolFromRow_(row) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 // ── entry points ─────────────────────────────────────────────────────
 function doGet(e) {
   try {
@@ -474,6 +570,7 @@ function doGet(e) {
     if (p.action === 'dayBackups') return jsonOut_(dayBackups_(p.date));
     if (p.action === 'dayBackupGet') return jsonOut_(dayBackupGet_(p.date, p.rev));
     if (p.action === 'caseVisitsAll') return jsonOut_(caseVisitsAll_());
+    if (p.action === 'protocolsAll') return jsonOut_(protocolsAll_());
     return jsonOut_({ status: 'error', message: 'unknown action' });
   } catch (err) {
     return jsonOut_({ status: 'error', message: String(err) });
@@ -498,6 +595,11 @@ function doPost(e) {
     if (p.action === 'historyRemove') return jsonOut_(historyRemove_(body.date));
     if (p.action === 'dayPut') return jsonOut_(dayPut_(body.date, body.state, body.baseRev, body.by));
     if (p.action === 'caseVisitPut') return jsonOut_(caseVisitPut_(body.visit));
+    if (p.action === 'protocolPut') {
+      var pr = protocolPut_(body.protocol);
+      // A conflict is an answer, not a failure: KuBi shows what changed.
+      return jsonOut_(pr);
+    }
     return jsonOut_({ status: 'error', message: 'unknown action' });
   } catch (err) {
     return jsonOut_({ status: 'error', message: String(err) });
@@ -510,5 +612,6 @@ function setup() {
   daySheet_();
   backupSheet_();
   visitSheet_();
+  protocolSheet_();
   Logger.log('Ready. Days on file: ' + historyAll_().rows.length);
 }

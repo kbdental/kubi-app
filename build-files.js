@@ -8,6 +8,7 @@ module.exports = [
   'src/clinicClosing.js',
   'src/patientCheckIn.js',
   'src/protocolSheet.js',
+  'src/protocolMaster.js',
   'src/treatmentChecklists.js',
   'src/audit.js',
   'src/escalation.js',
@@ -35,6 +36,7 @@ module.exports = [
   'src/Patients.jsx',
   'src/Treatment.jsx',
   'src/MIS.jsx',
+  'src/Protocols.jsx',
   'src/Management.jsx',
   'src/App.jsx',
 ];

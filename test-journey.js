@@ -280,7 +280,7 @@ function step(fn, delay) { return new Promise(r => setTimeout(() => { fn(); r();
   await step(() => click(navByText(/Management/)));
   check('Owner view renders', /Attention|Readiness/i.test(text()));
   const mgmtTabs = Array.from(doc().querySelectorAll('.sub-tab-row .toggle-btn')).map(b => b.textContent.trim());
-  check('Management has Overview/MIS/People', mgmtTabs.length === 3, mgmtTabs.join(', '));
+  check('Management has Overview/MIS/People/Protocols', mgmtTabs.join(', ') === 'Overview, MIS, People, Protocols', mgmtTabs.join(', '));
 
   // People stacks attendance and the staff register on one tab, so a
   // staff record stays two levels deep rather than three.
@@ -2099,6 +2099,41 @@ function step(fn, delay) { return new Promise(r => setTimeout(() => { fn(); r();
     check('V2: a feed refresh keeps the sitting staff chose',
           K.mergeFeedAppointments([{ id: 'x', patient: 'P', time: '10:00', status: 'booked', procedureType: 'Crown' }],
                                   [{ id: 'x', sitting: 3, status: 'booked' }], {}, {})[0].sitting === 3);
+  }
+
+  // V2.1 — THE PROTOCOL MASTER
+  {
+    const PM = K.protocolStore;
+    const base = PM.sittingsOf('Crown and Bridge');
+    check('V2.1: with nothing saved, a protocol is the built-in one, as a draft',
+          base === K.PROTOCOL_SHEET['Crown and Bridge'] && PM.infoOf('Crown and Bridge').status === 'DRAFT');
+    const added = K.protocolEdit(base, { kind: 'addLine', sitting: 2, part: 'after', text: '  Warranty   card issued ' });
+    check('V2.1: adding a check tidies its spacing and leaves the original alone',
+          added[2].after[added[2].after.length - 1] === 'Warranty card issued' && base[2].after.indexOf('Warranty card issued') === -1);
+    check('V2.1: an empty check is refused in words', K.protocolEdit(base, { kind: 'addLine', sitting: 0, part: 'room', text: ' ' }).error === 'Please write the check.');
+    const moved = K.protocolEdit(base, { kind: 'moveLine', sitting: 0, part: 'room', index: 1, dir: -1 });
+    check('V2.1: a check moves within its part', moved[0].room[0] === base[0].room[1] && moved[0].room[1] === base[0].room[0]);
+    check('V2.1: the first check cannot move up', !!K.protocolEdit(base, { kind: 'moveLine', sitting: 0, part: 'room', index: 0, dir: -1 }).error);
+    const oneSitting = [base[0]];
+    check('V2.1: a treatment always keeps at least one sitting', !!K.protocolEdit(oneSitting, { kind: 'removeSitting', sitting: 0 }).error);
+    const withNew = K.protocolEdit(base, { kind: 'addSitting', label: '5. Review' });
+    check('V2.1: a new sitting cannot be approved until it has its checks',
+          K.protocolBlockers(withNew).indexOf('5. Review: room readiness is empty.') !== -1 && K.protocolBlockers(base).length === 0);
+    check('V2.1: the owner, clinic manager and lead dentist edit; dentists approve; assistants do neither',
+          K.mayEditProtocols('clinic_manager') && !K.mayApproveProtocols('clinic_manager') &&
+          K.mayApproveProtocols('associate_dentist') && !K.mayEditProtocols('associate_dentist') &&
+          !K.mayEditProtocols('lead_dental_assistant') && !K.mayApproveProtocols('lead_dental_assistant'));
+
+    // A saved change is what the Treatment checklist uses.
+    PM._set([{ treatment: 'Crown and Bridge', version: 2, status: 'DRAFT', sittings: added, approvedVersion: 1 }]);
+    check('V2.1: the Treatment checklist uses the clinic\'s saved protocol',
+          K.checklistFor('Crown', 3).after.indexOf('Warranty card issued') !== -1);
+    check('V2.1: a protocol changed after approval says so', PM.infoOf('Crown and Bridge').approvedVersion === 1 && PM.infoOf('Crown and Bridge').status === 'DRAFT');
+    let refused = null;
+    await PM.approve('Crown and Bridge', 'Clinic Manager', 'clinic_manager').then(r => { refused = r; });
+    check('V2.1: a non-dentist cannot approve', refused && !refused.ok && /dentist/.test(refused.error));
+    PM.reset();
+    check('V2.1: back to the built-in protocol once nothing is saved', K.checklistFor('Crown', 3).after.indexOf('Warranty card issued') === -1);
   }
 
   // SUMMARY
